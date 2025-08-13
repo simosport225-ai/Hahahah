@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مباريات اليوم</title>
+<style>
+  body { font-family: Arial, sans-serif; direction: rtl; padding: 10px; background: #f0f0f0; }
+  .match { background: #fff; padding: 10px; margin: 10px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: flex; align-items: center; }
+  .teams { font-weight: bold; font-size: 16px; flex: 1; }
+  .time, .channel { font-size: 14px; margin-top: 5px; }
+  .watch-btn { margin-left: 10px; padding: 8px 12px; background: #28a745; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+  .watch-btn:hover { background: #218838; }
+  .logo { width: 40px; height: 40px; margin-left: 10px; }
+  .info { display: flex; flex-direction: column; flex: 1; }
+</style>
+</head>
+<body>
+<h2>مباريات اليوم</h2>
+<div id="matches"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+  // قائمة شعارات الفرق (يمكن تعديلها لاحقًا)
+  const teamLogos = {
+    "Team A": "https://via.placeholder.com/40x40?text=A",
+    "Team B": "https://via.placeholder.com/40x40?text=B",
+    "Team C": "https://via.placeholder.com/40x40?text=C",
+    "Team D": "https://via.placeholder.com/40x40?text=D"
+    // أضف باقي الفرق وشعاراتها هنا
+  };
+
+  async function fetchMatches() {
+    try {
+      const response = await axios.get("https://us-central1-اسم-مشروعك.cloudfunctions.net/getLiveMatches");
+      const matches = response.data.matches;
+
+      const container = document.getElementById("matches");
+      container.innerHTML = "";
+
+      matches.forEach(match => {
+        const div = document.createElement("div");
+        div.className = "match";
+
+        // تقسيم الفرق من النص
+        const [team1, team2] = match.teams.split(" vs ");
+
+        div.innerHTML = `
+          <img class="logo" src="${teamLogos[team1] || 'https://via.placeholder.com/40x40'}" alt="${team1}">
+          <img class="logo" src="${teamLogos[team2] || 'https://via.placeholder.com/40x40'}" alt="${team2}">
+          <div class="info">
+            <div class="teams">${match.teams}</div>
+            <div class="time">الوقت: ${match.time}</div>
+            <div class="channel">القناة: VIPLeague</div>
+          </div>
+          <button class="watch-btn" onclick="window.open('${match.link}', '_self')">مشاهدة</button>
+        `;
+
+        container.appendChild(div);
+      });
+    } catch (err) {
+      console.error(err);
+      document.getElementById("matches").innerHTML = "حدث خطأ أثناء جلب المباريات.";
+    }
+  }
+
+  fetchMatches();
+</script>
+</body>
+</html>
